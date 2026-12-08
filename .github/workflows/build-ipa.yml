@@ -61,8 +61,10 @@ jobs:
 
       # 生成代理用的根证书 + p12（见文件头注释的第 2 点），
       # 并同步到 Resources/iOS 与 Resources/Tunnel。
+      # 注意：通过网页上传的文件没有可执行权限，所以这里用 bash
+      # 显式运行脚本，而不是 ./generate_apple_wloc_p12.sh。
       - name: Generate proxy certificates
-        run: ./generate_apple_wloc_p12.sh --platform ios
+        run: bash ./generate_apple_wloc_p12.sh --platform ios
 
       - name: Archive (unsigned)
         run: |
