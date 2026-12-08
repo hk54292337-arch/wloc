@@ -4,7 +4,7 @@ workspace 'WLocApp'
 project 'WLocApp.xcodeproj'
 
 target 'WLocApp-iOS' do
-  platform :ios, '12.0'
+  platform :ios, '15.0'
   pod 'SwiftProtobuf', '1.38.1'
   pod 'SnapKit', '5.6.0'
   pod 'IQKeyboardManagerSwift', '6.5.16'
@@ -12,7 +12,7 @@ target 'WLocApp-iOS' do
 end
 
 target 'WLocTunnel-iOS' do
-  platform :ios, '12.0'
+  platform :ios, '15.0'
   pod 'SwiftProtobuf', '1.38.1'
 end
 
