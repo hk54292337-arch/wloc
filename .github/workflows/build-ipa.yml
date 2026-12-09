@@ -50,16 +50,17 @@ jobs:
       - name: Package unsigned IPAs
         run: |
           set -e
-          APP_PATH="$PWD/build/wloc.xcarchive/Products/Applications/RoamControl.app"
+          BUILD_DIR="$PWD/build"
+          APP_PATH="$BUILD_DIR/wloc.xcarchive/Products/Applications/RoamControl.app"
           test -d "$APP_PATH"
           pack() {
             local out="$1" strip_tunnel="$2"
-            local work="$PWD/build/ipa_$(basename "$out" .ipa)"
+            local work="$BUILD_DIR/ipa_$(basename "$out" .ipa)"
             rm -rf "$work" && mkdir -p "$work/Payload"
             cp -R "$APP_PATH" "$work/Payload/"
             if [ "$strip_tunnel" = "yes" ]; then rm -rf "$work/Payload/RoamControl.app/PlugIns/WlocTunnel.appex"; fi
-            (cd "$work" && zip -qry "$PWD/build/$out" Payload)
-            ls -lh "$PWD/build/$out"
+            (cd "$work" && zip -qry "$BUILD_DIR/$out" Payload)
+            ls -lh "$BUILD_DIR/$out"
           }
           VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PATH/Info.plist")
           BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP_PATH/Info.plist")
