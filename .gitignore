@@ -1,38 +1,40 @@
 # macOS
 .DS_Store
 
-# Xcode user data and build products
+# Xcode user-specific data
+xcuserdata/
+*.xcuserstate
+
+# Xcode build output
 DerivedData/
 build/
-dist/
-*.xcuserstate
-*.xccheckout
-*.xcscmblueprint
-xcuserdata/
-*.moved-aside
 
-# CocoaPods dependencies are restored with `pod install`
-Pods/
-Podfile.lock
+# Swift Package Manager
+.build/
+.swiftpm/xcode/package.xcworkspace/xcuserdata/
 
-# Locally generated TLS identities. Never publish private keys or reusable p12 files.
-app_wloc_certs/
-Resources/iOS/AppWLocRootCA.cer
-Resources/iOS/AppWLocProxy.p12
-Resources/macOS/AppWLocRootCA.cer
-Resources/macOS/AppWLocProxy.p12
-Resources/Tunnel/AppWLocProxy.p12
-*.key
-*.csr
-*.p12
-*.pfx
+# Archives / signing
+*.xcarchive
+*.ipa
 *.mobileprovision
+*.p12
+*.cer
+*.pem
+*.key
 
-# Local environment and editor files
+# Environment / secrets
 .env
 .env.*
-!.env.example
-.idea/
-.vscode/
+*.secret
+Secrets.plist
+
+# MFi credentials — injected by CI, never committed
+RoamControl/Resources/MFi/*.p7b
+RoamControl/Resources/MFi/*.pk8
+
+# Temporary files
 *.swp
-*.orig
+*.tmp
+
+# Local private configuration
+Configuration/Local.private.xcconfig
