@@ -1,96 +1,75 @@
 name: Build IPA
 
-# 不用自己的 Mac 也能编译：把代码推到自己的 GitHub 仓库，
-# GitHub 的云端 Mac（macos-latest）会自动编出 IPA，
-# 下载后在手机上用全能签导入、用买的证书重签即可安装。
-#
-# 本工作流只出未签名 IPA，不配任何签名 Secrets：
-#   - WLocApp-iOS 依赖 WLocTunnel-iOS 扩展，主 App 和扩展各要一个
-#     provisioning profile，手动签名需两个 target 分别指定，CI 里
-#     一行命令写不干净；未签名 + 全能签重签是现有流程，够用。
-#   - 如以后想直出签名 IPA，再在 Xcode 里给 WLocApp-iOS 和
-#     WLocTunnel-iOS 两个 target 分别配好证书/profile 后改本文件。
-#
-# 注意：有两个不同的 p12，别搞混——
-#   1. 签名用的 p12（全能签重签用的、用户买的证书）：只走全能签，
-#      不进本工作流，不放仓库。
-#   2. 代理用的 p12（App 内置的 MITM 代理身份 AppWLocProxy.p12 +
-#      根证书 AppWLocRootCA.cer）：由 generate_apple_wloc_p12.sh 生成，
-#      文件被 .gitignore 排除，所以 CI 里必须先跑这个脚本再编译，
-#      否则 Resources 里缺文件、编译失败。
-#      每次 CI 运行都会生成一套新的根证书：装了新编的包后，要按 App
-#      内教程重新下载、安装并信任新的根证书，旧证书不能复用。
-#
-# 注意：GitHub 不允许在步骤的 if 条件里直接写 secrets.xxx，
-# 会报 Unrecognized named-value: 'secrets'、整个工作流启动失败。
-# 本工作流没有签名步骤，不需要 secrets，也就避开了这个问题。
-
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-
 jobs:
   build:
     runs-on: macos-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Select Xcode
         run: |
-          ls /Applications/ | grep -i xcode || true
-          if [ -d /Applications/Xcode_16.2.app ]; then
-            sudo xcode-select -s /Applications/Xcode_16.2.app
-          elif [ -d /Applications/Xcode_16.1.app ]; then
-            sudo xcode-select -s /Applications/Xcode_16.1.app
-          elif [ -d /Applications/Xcode_16.0.app ]; then
-            sudo xcode-select -s /Applications/Xcode_16.0.app
-          elif [ -d /Applications/Xcode_15.4.app ]; then
-            sudo xcode-select -s /Applications/Xcode_15.4.app
-          elif [ -d /Applications/Xcode_15.2.app ]; then
-            sudo xcode-select -s /Applications/Xcode_15.2.app
+          ls /Applications | grep -i '^Xcode' || true
+          for v in 27.1 27.0 27; do
+            if [ -d "/Applications/Xcode_${v}.app" ]; then sudo xcode-select -s "/Applications/Xcode_${v}.app/Contents/Developer"; echo "Xcode $v"; xcodebuild -version; exit 0; fi
+          done
+          echo "Using default Xcode:"; xcodebuild -version
+
+      - name: Build Rust pairing engine
+        run: |
+          set -e
+          if ! command -v rustup >/dev/null 2>&1; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
           fi
-          xcodebuild -version
+          [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
+          rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+          rm -rf Frameworks/RoamPairingFFI.xcframework
+          export DEVELOPER_DIR="$(xcode-select -p)"
+          zsh scripts/build-pairing-engine.sh
+          test -d Frameworks/RoamPairingFFI.xcframework
 
-      - name: Install CocoaPods dependencies
-        run: pod install
-
-      # 生成代理用的根证书 + p12（见文件头注释的第 2 点），
-      # 并同步到 Resources/iOS 与 Resources/Tunnel。
-      # 注意：通过网页上传的文件没有可执行权限，所以这里用 bash
-      # 显式运行脚本，而不是 ./generate_apple_wloc_p12.sh。
-      - name: Generate proxy certificates
-        run: bash ./generate_apple_wloc_p12.sh --platform ios
-
-      - name: Archive (unsigned)
+      - name: Archive unsigned
         run: |
           set -e
-          xcodebuild -workspace WLocApp.xcworkspace \
-            -scheme WLocApp-iOS -configuration Release \
+          xcodebuild clean archive \
+            -project RoamControl.xcodeproj \
+            -scheme RoamControl \
+            -configuration Release \
+            -sdk iphoneos \
             -destination 'generic/platform=iOS' \
-            -archivePath build/WLocApp-iOS.xcarchive archive \
+            -archivePath "$PWD/build/wloc.xcarchive" \
             CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO
+            CODE_SIGN_ENTITLEMENTS="" \
+            DEVELOPMENT_TEAM="" \
+            ROAMCONTROL_BUILD_TIMESTAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
-      # ---------- 打包：把未签名 .app 打成 IPA ----------
-      - name: Package IPA
+      - name: Package unsigned IPAs
         run: |
           set -e
-          cd build
-          mkdir -p Payload
-          cp -r WLocApp-iOS.xcarchive/Products/Applications/WLocApp-iOS.app Payload/
-          zip -r Apple-unsigned.ipa Payload
-          ls -lh Apple-unsigned.ipa
+          APP_PATH="$PWD/build/wloc.xcarchive/Products/Applications/RoamControl.app"
+          test -d "$APP_PATH"
+          pack() {
+            local out="$1" strip_tunnel="$2"
+            local work="$PWD/build/ipa_$(basename "$out" .ipa)"
+            rm -rf "$work" && mkdir -p "$work/Payload"
+            cp -R "$APP_PATH" "$work/Payload/"
+            if [ "$strip_tunnel" = "yes" ]; then rm -rf "$work/Payload/RoamControl.app/PlugIns/WlocTunnel.appex"; fi
+            (cd "$work" && zip -qry "$PWD/build/$out" Payload)
+            ls -lh "$PWD/build/$out"
+          }
+          VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PATH/Info.plist")
+          BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP_PATH/Info.plist")
+          pack "Apple-standard-${VERSION}-${BUILD}.ipa" yes
+          pack "Apple-tunnel-${VERSION}-${BUILD}.ipa" no
 
-      - name: Upload IPA
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: Apple-IPA
           path: build/*.ipa
           retention-days: 7
-          if-no-files-found: error
