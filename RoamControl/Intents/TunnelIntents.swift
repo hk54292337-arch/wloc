@@ -38,7 +38,7 @@ enum TunnelIntentError: Error, CustomLocalizedStringResourceConvertible {
     }
 }
 
-/// 启用、停止或切换 wloc 内置的本机隧道。
+/// 启用、停止或切换 Apple 内置的本机隧道。
 ///
 /// 隧道版专用。标准版的安装包里没有隧道扩展，此时直接报错而不是静默失败——
 /// 否则用户只会看到后续的定位动作莫名其妙地失败。

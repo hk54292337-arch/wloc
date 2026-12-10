@@ -2,7 +2,7 @@ import Foundation
 
 /// 这条本地隧道由谁提供。
 ///
-/// 隧道版的安装包里带 `WlocTunnel` 扩展，wloc 自己就能建回环隧道，全程不必离开
+/// 隧道版的安装包里带 `WlocTunnel` 扩展，Apple 自己就能建回环隧道，全程不必离开
 /// 应用；标准版没有这个扩展——`packet-tunnel-provider` 与 `allow-vpn` 两个
 /// entitlement 免费证书签不出来——隧道得由别的应用提供。
 ///
@@ -13,7 +13,7 @@ import Foundation
 /// 三种情况的界面文案与出错引导都不同。集中放在这里，免得每处都各写一份判断，
 /// 也免得改了一处漏了另一处。
 enum TunnelProvider {
-    /// wloc 自带隧道扩展。
+    /// Apple 自带隧道扩展。
     case builtIn
     /// 隧道由 LocalDevVPN 提供，必要时唤起它。
     case localDevVPN

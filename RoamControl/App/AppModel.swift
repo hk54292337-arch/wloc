@@ -69,7 +69,8 @@ final class AppModel {
         self.deviceSession = LocalDeviceSessionCoordinator()
         self.usageAnalytics = UsageAnalyticsService(preferences: preferences)
         self.preferences = preferences
-        let hasCompletedOnboarding = preferences.bool(forKey: Self.onboardingKey)
+        // v3：去掉首次启动的引导页，打开直接进地图，不再按存储的引导状态判断。
+        let hasCompletedOnboarding = true
         self.hasCompletedOnboarding = hasCompletedOnboarding
         self.favouriteLocations = Self.locations(forKey: Self.favouritesKey, in: preferences)
         self.locationHistory = Self.locations(forKey: Self.historyKey, in: preferences)
@@ -91,9 +92,8 @@ final class AppModel {
         self.navigationSubscriptionEnabled = preferences.bool(forKey: Self.navigationSubscriptionKey)
         self.interruptedSession = Self.recoveryRecord(in: preferences)
 
-        let seenRelease = preferences.string(forKey: Self.lastSeenReleaseKey)
-        self.shouldPresentReleaseNotes = hasCompletedOnboarding
-            && seenRelease != ReleaseNotes.current.identifier
+        // v3：去掉升级后首次打开的更新说明弹窗。
+        self.shouldPresentReleaseNotes = false
 
         deviceSession.jitterRadiusMetres = locationJitterRadius
         deviceSession.keepsNavigationSubscription = navigationSubscriptionEnabled

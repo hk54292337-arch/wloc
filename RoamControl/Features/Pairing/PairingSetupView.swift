@@ -505,7 +505,7 @@ struct PairingSetupView: View {
                 return
             }
             let url = FileManager.default.temporaryDirectory
-                .appendingPathComponent("wloc-pairing.\(ext)")
+                .appendingPathComponent("apple-pairing.\(ext)")
             do {
                 try data.write(to: url, options: .atomic)
                 pairingShareItem = PairingShareItem(url: url)

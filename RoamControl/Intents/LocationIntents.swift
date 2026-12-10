@@ -139,7 +139,7 @@ struct RestoreRealLocationIntent: AppIntent {
 
 /// 当前是否正在模拟位置。
 ///
-/// 快捷指令做一键切换时用它分支：读的是 wloc 自己的会话状态，而不是 VPN 的连接
+/// 快捷指令做一键切换时用它分支：读的是 Apple 自己的会话状态，而不是 VPN 的连接
 /// 状态。「获取当前 VPN」拿不到 `NETunnelProviderManager` 配置的实时连接状态——
 /// 内置隧道明明连着，它也报未连接，据此判断会一直走设置位置那条路。
 struct LocationSimulationStateIntent: AppIntent {
