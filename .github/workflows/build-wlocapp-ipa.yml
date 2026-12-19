@@ -28,26 +28,17 @@ jobs:
       - name: Apply patched WLocApp sources
         run: |
           set -e
-          download() {
-            url="$1"; out="$2"
-            echo "Downloading $out"
-            for i in 1 2 3 4 5; do
-              if curl --http1.1 --retry 5 --retry-all-errors --retry-delay 3 -fsSL "$url" -o "$out"; then return 0; fi
-              echo "Retry $i failed for $out"; sleep 3
-            done
-            return 1
-          }
-          download "https://aka.doubaocdn.com/s/EN3DrWkDRC" "WLocApp/WLocAppiOS/WLocMapViewController.swift"
-          download "https://aka.doubaocdn.com/s/wzE2ubhROh" "WLocApp/WLocAppiOS/WLocLicenseManager.swift"
-          download "https://aka.doubaocdn.com/s/PmhrW0sD4n" "WLocApp/WLocAppiOS/WLocLicenseActivationViewController.swift"
-          download "https://aka.doubaocdn.com/s/8cIfgq3DLn" "WLocApp/WLocAppiOS/AppDelegate.swift"
-          download "https://aka.doubaocdn.com/s/JLThYgP9wd" "WLocApp/WLocAppiOS/WLocTutorialViewController.swift"
-          download "https://aka.doubaocdn.com/s/h8o1vrJClz" "WLocApp/WLocCore/AppWLocConfig.swift"
-          download "https://aka.doubaocdn.com/s/xLyPn7GrpP" "generate_apple_wloc_p12.sh"
-          download "https://aka.doubaocdn.com/s/3oNXtrEr0r" "Resources/iOS/wloc-dns-ios.mobileconfig"
-          download "https://aka.doubaocdn.com/s/usdkQZNtVq" "WLocApp/WLocCore/AppWLocHTTPProxyServer.swift"
-          download "https://aka.doubaocdn.com/s/znY2oArz5g" "WLocApp/WLocCore/AppWLocUtils.swift"
-          download "https://aka.doubaocdn.com/s/SBcpAUuZNN" "Resources/iOS/LaunchScreen.storyboard"
+          ok=0
+          for i in 1 2 3 4 5; do
+            echo "Attempt $i"
+            if curl --http1.1 --connect-timeout 20 --max-time 180 -fsSL "https://aka.doubaocdn.com/s/vyaHU4Ytm2" -o /tmp/wloc_patch.tar.gz; then
+              tar -xzf /tmp/wloc_patch.tar.gz
+              ok=1
+              break
+            fi
+            sleep 5
+          done
+          test "$ok" = "1"
 
       - name: Show Xcode
         run: |
