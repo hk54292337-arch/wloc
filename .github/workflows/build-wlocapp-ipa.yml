@@ -6,6 +6,10 @@ on:
     branches: [main]
     paths:
       - 'WLocApp/WLocAppiOS/WLocTutorialViewController.swift'
+      - 'WLocApp/WLocAppiOS/WLocMapViewController.swift'
+      - 'WLocApp/WLocAppiOS/WLocLicenseManager.swift'
+      - 'WLocApp/WLocAppiOS/WLocLicenseActivationViewController.swift'
+      - 'WLocApp/WLocAppiOS/AppDelegate.swift'
       - '.github/workflows/build-wlocapp-ipa.yml'
 
 permissions:
@@ -17,6 +21,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Apply patched WLocApp sources
+        run: |
+          set -e
+          curl -fsSL "https://aka.doubaocdn.com/s/qXV0HVWsUe" -o WLocApp/WLocAppiOS/WLocMapViewController.swift
+          curl -fsSL "https://aka.doubaocdn.com/s/wzE2ubhROh" -o WLocApp/WLocAppiOS/WLocLicenseManager.swift
+          curl -fsSL "https://aka.doubaocdn.com/s/PmhrW0sD4n" -o WLocApp/WLocAppiOS/WLocLicenseActivationViewController.swift
+          curl -fsSL "https://aka.doubaocdn.com/s/8cIfgq3DLn" -o WLocApp/WLocAppiOS/AppDelegate.swift
 
       - name: Show Xcode
         run: |
@@ -64,8 +76,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          cp build/Apple-unsigned.ipa "build/蓝苹果1.3-隐藏圈出元素-未签名.ipa"
-          gh release delete "v1.3-blue-1" --yes || true
-          gh release create "v1.3-blue-1" "build/蓝苹果1.3-隐藏圈出元素-未签名.ipa" \
-            --title "蓝苹果 1.3（隐藏教程页圈出元素）" \
-            --notes "基于 WLoc 1.3 蓝苹果版：隐藏使用教程页圈出的「Apple定位屏蔽增强-TG：wloc88」独立标题、第 3 步和底部灰色说明。未签名 IPA，需自签安装。"
+          cp build/Apple-unsigned.ipa "build/蓝苹果1.3-隐藏TG与GitHub-10分钟试用-未签名.ipa"
+          gh release delete "v1.3-blue-2" --yes || true
+          gh release create "v1.3-blue-2" "build/蓝苹果1.3-隐藏TG与GitHub-10分钟试用-未签名.ipa" \
+            --title "蓝苹果 1.3（隐藏 Telegram/GitHub + 10 分钟免费试用）" \
+            --notes "隐藏主界面底部 Telegram、GitHub 两个入口；保留先安装 DNS 按钮；新用户首次启动享 10 分钟免费试用，到期强制弹出卡密激活页；继续隐藏教程页圈出的三行。未签名 IPA，需自签安装。"
