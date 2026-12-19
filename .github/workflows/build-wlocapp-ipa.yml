@@ -28,17 +28,26 @@ jobs:
       - name: Apply patched WLocApp sources
         run: |
           set -e
-          curl -fsSL "https://aka.doubaocdn.com/s/EN3DrWkDRC" -o WLocApp/WLocAppiOS/WLocMapViewController.swift
-          curl -fsSL "https://aka.doubaocdn.com/s/wzE2ubhROh" -o WLocApp/WLocAppiOS/WLocLicenseManager.swift
-          curl -fsSL "https://aka.doubaocdn.com/s/PmhrW0sD4n" -o WLocApp/WLocAppiOS/WLocLicenseActivationViewController.swift
-          curl -fsSL "https://aka.doubaocdn.com/s/8cIfgq3DLn" -o WLocApp/WLocAppiOS/AppDelegate.swift
-          curl -fsSL "https://aka.doubaocdn.com/s/JLThYgP9wd" -o WLocApp/WLocAppiOS/WLocTutorialViewController.swift
-          curl -fsSL "https://aka.doubaocdn.com/s/h8o1vrJClz" -o WLocApp/WLocCore/AppWLocConfig.swift
-          curl -fsSL "https://aka.doubaocdn.com/s/xLyPn7GrpP" -o generate_apple_wloc_p12.sh
-          curl -fsSL "https://aka.doubaocdn.com/s/3oNXtrEr0r" -o Resources/iOS/wloc-dns-ios.mobileconfig
-          curl -fsSL "https://aka.doubaocdn.com/s/usdkQZNtVq" -o WLocApp/WLocCore/AppWLocHTTPProxyServer.swift
-          curl -fsSL "https://aka.doubaocdn.com/s/znY2oArz5g" -o WLocApp/WLocCore/AppWLocUtils.swift
-          curl -fsSL "https://aka.doubaocdn.com/s/SBcpAUuZNN" -o Resources/iOS/LaunchScreen.storyboard
+          download() {
+            url="$1"; out="$2"
+            echo "Downloading $out"
+            for i in 1 2 3 4 5; do
+              if curl --http1.1 --retry 5 --retry-all-errors --retry-delay 3 -fsSL "$url" -o "$out"; then return 0; fi
+              echo "Retry $i failed for $out"; sleep 3
+            done
+            return 1
+          }
+          download "https://aka.doubaocdn.com/s/EN3DrWkDRC" "WLocApp/WLocAppiOS/WLocMapViewController.swift"
+          download "https://aka.doubaocdn.com/s/wzE2ubhROh" "WLocApp/WLocAppiOS/WLocLicenseManager.swift"
+          download "https://aka.doubaocdn.com/s/PmhrW0sD4n" "WLocApp/WLocAppiOS/WLocLicenseActivationViewController.swift"
+          download "https://aka.doubaocdn.com/s/8cIfgq3DLn" "WLocApp/WLocAppiOS/AppDelegate.swift"
+          download "https://aka.doubaocdn.com/s/JLThYgP9wd" "WLocApp/WLocAppiOS/WLocTutorialViewController.swift"
+          download "https://aka.doubaocdn.com/s/h8o1vrJClz" "WLocApp/WLocCore/AppWLocConfig.swift"
+          download "https://aka.doubaocdn.com/s/xLyPn7GrpP" "generate_apple_wloc_p12.sh"
+          download "https://aka.doubaocdn.com/s/3oNXtrEr0r" "Resources/iOS/wloc-dns-ios.mobileconfig"
+          download "https://aka.doubaocdn.com/s/usdkQZNtVq" "WLocApp/WLocCore/AppWLocHTTPProxyServer.swift"
+          download "https://aka.doubaocdn.com/s/znY2oArz5g" "WLocApp/WLocCore/AppWLocUtils.swift"
+          download "https://aka.doubaocdn.com/s/SBcpAUuZNN" "Resources/iOS/LaunchScreen.storyboard"
 
       - name: Show Xcode
         run: |
