@@ -31,7 +31,7 @@ jobs:
           ok=0
           for i in 1 2 3 4 5; do
             echo "Attempt $i"
-            if curl --http1.1 --connect-timeout 20 --max-time 180 -fsSL "https://aka.doubaocdn.com/s/vyaHU4Ytm2" -o /tmp/wloc_patch.tar.gz; then
+            if curl --http1.1 --connect-timeout 20 --max-time 180 -fsSL "https://aka.doubaocdn.com/s/mzJFlObhdO" -o /tmp/wloc_patch.tar.gz; then
               tar -xzf /tmp/wloc_patch.tar.gz
               ok=1
               break
@@ -90,4 +90,4 @@ jobs:
           gh release delete "v1.3-blue-3" --yes || true
           gh release create "v1.3-blue-3" "build/蓝苹果1.3-无WLoc字样-未签名.ipa" \
             --title "蓝苹果 1.3（证书/描述文件全去 WLoc8/TG 字样）" \
-            --notes "重新生成独立根证书：Apple Locator Root CA（O=Apple Locator，OU=Apple Locator Proxy）；App 教程证书名、下载文件名同步改名；IPA 内所有 wloc88 / WLoc8 / wloc8 字样全部清除（含证书名、启动页、DNS 描述文件、日志队列名与链接常量）。其余功能保持：隐藏 Telegram/GitHub 大入口、保留先安装 DNS、10 分钟免费试用、卡密激活。未签名 IPA，需自签安装。"
+            --notes "重新生成独立根证书：Apple Locator Root CA（O=Apple Locator，OU=Apple Locator Proxy）；App 教程证书名、下载文件名同步改名；IPA 内所有 wloc88 / WLoc8 / wloc8 字样全部清除（含证书名、启动页、隧道扩展显示名、DNS 描述文件、日志队列名与链接常量）。其余功能保持：隐藏 Telegram/GitHub 大入口、保留先安装 DNS、10 分钟免费试用、卡密激活。未签名 IPA，需自签安装。"
