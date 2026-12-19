@@ -1,0 +1,71 @@
+name: Build WLocApp 1.3 IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'WLocApp/WLocAppiOS/WLocTutorialViewController.swift'
+      - '.github/workflows/build-wlocapp-ipa.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode
+        run: |
+          ls /Applications/ | grep -i xcode || true
+          xcodebuild -version
+
+      - name: Install CocoaPods dependencies
+        run: pod install
+
+      - name: Generate proxy certificates
+        run: bash ./generate_apple_wloc_p12.sh --platform ios
+
+      - name: Archive (unsigned)
+        run: |
+          set -e
+          xcodebuild clean archive \
+            -workspace WLocApp.xcworkspace \
+            -scheme WLocApp-iOS -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/WLocApp-iOS.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO
+
+      - name: Package IPA
+        run: |
+          set -e
+          cd build
+          rm -rf Payload Apple-unsigned.ipa
+          mkdir -p Payload
+          cp -r WLocApp-iOS.xcarchive/Products/Applications/WLocApp-iOS.app Payload/
+          zip -qry Apple-unsigned.ipa Payload
+          ls -lh Apple-unsigned.ipa
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Apple-IPA
+          path: build/Apple-unsigned.ipa
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          cp build/Apple-unsigned.ipa "build/蓝苹果1.3-隐藏圈出元素-未签名.ipa"
+          gh release delete "v1.3-blue-1" --yes || true
+          gh release create "v1.3-blue-1" "build/蓝苹果1.3-隐藏圈出元素-未签名.ipa" \
+            --title "蓝苹果 1.3（隐藏教程页圈出元素）" \
+            --notes "基于 WLoc 1.3 蓝苹果版：隐藏使用教程页圈出的「Apple定位屏蔽增强-TG：wloc88」独立标题、第 3 步和底部灰色说明。未签名 IPA，需自签安装。"

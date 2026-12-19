@@ -98,10 +98,7 @@ final class WLocTutorialViewController: UIViewController {
             textLabel("查看路径：设置 → 通用 → 关于本机 → 证书信任设置。"),
             button,
             textLabel("1. 点击按钮，在浏览器中允许下载。然后前往「设置 → 通用 → VPN 与设备管理」，安装“\(AppWLocConfig.dnsProfileName)”。"),
-            textLabel("2. 安装后断开 Wi-Fi 和蜂窝数据，在「设置 → 通用 → VPN 与设备管理 → DNS」中选中："),
-            textLabel(AppWLocConfig.dnsProfileName, font: .systemFont(ofSize: 17, weight: .bold), color: .black),
-            textLabel("3. 确认选中后恢复联网，回到本页下载根证书。"),
-            textLabel("此配置用于屏蔽所列 Apple 更新域名，降低后续静默更新风险；不会回退已更新的证书库，也不保证恢复已失效的定位功能。", font: .systemFont(ofSize: 13))
+            textLabel("2. 安装后断开 Wi-Fi 和蜂窝数据，在「设置 → 通用 → VPN 与设备管理 → DNS」中选中该配置。")
         ])
         notice.axis = .vertical
         notice.spacing = 12
