@@ -10,6 +10,9 @@ on:
       - 'WLocApp/WLocAppiOS/WLocLicenseManager.swift'
       - 'WLocApp/WLocAppiOS/WLocLicenseActivationViewController.swift'
       - 'WLocApp/WLocAppiOS/AppDelegate.swift'
+      - 'WLocApp/WLocCore/AppWLocConfig.swift'
+      - 'generate_apple_wloc_p12.sh'
+      - 'Resources/iOS/wloc-dns-ios.mobileconfig'
       - '.github/workflows/build-wlocapp-ipa.yml'
 
 permissions:
@@ -25,10 +28,17 @@ jobs:
       - name: Apply patched WLocApp sources
         run: |
           set -e
-          curl -fsSL "https://aka.doubaocdn.com/s/qXV0HVWsUe" -o WLocApp/WLocAppiOS/WLocMapViewController.swift
+          curl -fsSL "https://aka.doubaocdn.com/s/EN3DrWkDRC" -o WLocApp/WLocAppiOS/WLocMapViewController.swift
           curl -fsSL "https://aka.doubaocdn.com/s/wzE2ubhROh" -o WLocApp/WLocAppiOS/WLocLicenseManager.swift
           curl -fsSL "https://aka.doubaocdn.com/s/PmhrW0sD4n" -o WLocApp/WLocAppiOS/WLocLicenseActivationViewController.swift
           curl -fsSL "https://aka.doubaocdn.com/s/8cIfgq3DLn" -o WLocApp/WLocAppiOS/AppDelegate.swift
+          curl -fsSL "https://aka.doubaocdn.com/s/JLThYgP9wd" -o WLocApp/WLocAppiOS/WLocTutorialViewController.swift
+          curl -fsSL "https://aka.doubaocdn.com/s/h8o1vrJClz" -o WLocApp/WLocCore/AppWLocConfig.swift
+          curl -fsSL "https://aka.doubaocdn.com/s/xLyPn7GrpP" -o generate_apple_wloc_p12.sh
+          curl -fsSL "https://aka.doubaocdn.com/s/3oNXtrEr0r" -o Resources/iOS/wloc-dns-ios.mobileconfig
+          curl -fsSL "https://aka.doubaocdn.com/s/usdkQZNtVq" -o WLocApp/WLocCore/AppWLocHTTPProxyServer.swift
+          curl -fsSL "https://aka.doubaocdn.com/s/znY2oArz5g" -o WLocApp/WLocCore/AppWLocUtils.swift
+          curl -fsSL "https://aka.doubaocdn.com/s/SBcpAUuZNN" -o Resources/iOS/LaunchScreen.storyboard
 
       - name: Show Xcode
         run: |
@@ -76,8 +86,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          cp build/Apple-unsigned.ipa "build/蓝苹果1.3-隐藏TG与GitHub-10分钟试用-未签名.ipa"
-          gh release delete "v1.3-blue-2" --yes || true
-          gh release create "v1.3-blue-2" "build/蓝苹果1.3-隐藏TG与GitHub-10分钟试用-未签名.ipa" \
-            --title "蓝苹果 1.3（隐藏 Telegram/GitHub + 10 分钟免费试用）" \
-            --notes "隐藏主界面底部 Telegram、GitHub 两个入口；保留先安装 DNS 按钮；新用户首次启动享 10 分钟免费试用，到期强制弹出卡密激活页；继续隐藏教程页圈出的三行。未签名 IPA，需自签安装。"
+          cp build/Apple-unsigned.ipa "build/蓝苹果1.3-无WLoc字样-未签名.ipa"
+          gh release delete "v1.3-blue-3" --yes || true
+          gh release create "v1.3-blue-3" "build/蓝苹果1.3-无WLoc字样-未签名.ipa" \
+            --title "蓝苹果 1.3（证书/描述文件全去 WLoc8/TG 字样）" \
+            --notes "重新生成独立根证书：Apple Locator Root CA（O=Apple Locator，OU=Apple Locator Proxy）；App 教程证书名、下载文件名同步改名；IPA 内所有 wloc88 / WLoc8 / wloc8 字样全部清除（含证书名、启动页、DNS 描述文件、日志队列名与链接常量）。其余功能保持：隐藏 Telegram/GitHub 大入口、保留先安装 DNS、10 分钟免费试用、卡密激活。未签名 IPA，需自签安装。"
